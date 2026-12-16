@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>腹筋クエスト</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💪%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#dfe5ee;--card:#f6f8fb;--ink:#1d2536;--mute:#5d6a82;--line:#aab5c8;--acc:#b45309;--accink:#fff;--hp:#c62828;--hpbg:#c9d1de;--gold:#8a5a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b29;--card:#1f2a3e;--ink:#e8edf6;--mute:#93a1ba;--line:#3b4a66;--acc:#f2a93b;--accink:#1a1405;--hp:#ef5350;--hpbg:#121826;--gold:#f2c14e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141b29;--card:#1f2a3e;--ink:#e8edf6;--mute:#93a1ba;--line:#3b4a66;--acc:#f2a93b;--accink:#1a1405;--hp:#ef5350;--hpbg:#121826;--gold:#f2c14e;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;line-height:1.35;-webkit-tap-highlight-color:transparent;overflow:hidden}
+main{height:100%;max-width:520px;margin:0 auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+main>*{flex-shrink:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:10px;box-shadow:0 3px 0 var(--line);padding:6px 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1rem;margin:0;white-space:nowrap}
+.skw{text-align:right}
+.sk{font-size:.85rem;font-weight:700;white-space:nowrap}
+.sk b{font-size:1.4rem;color:var(--acc);margin:0 2px;font-variant-numeric:tabular-nums}
+.sm{font-size:.66rem;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.stats b{display:block;font-size:1rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.stats span{font-size:.65rem;color:var(--mute)}
+.fight{position:relative;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center}
+.em{font-size:clamp(44px,9vh,66px);line-height:1;display:inline-block}
+.fn{font-size:.95rem;font-weight:700}
+.fn small{font-weight:400;color:var(--mute);font-size:.7rem;margin-left:6px}
+.boss .fn span::before{content:"BOSS ";color:var(--hp);font-weight:800}
+.bar{height:12px;background:var(--hpbg);border:2px solid var(--line);border-radius:7px;overflow:hidden;margin:4px 0 2px}
+.bar i{display:block;height:100%;width:100%;background:var(--hp);transition:width .2s}
+.hpt{font-size:.72rem;color:var(--mute);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.pop{position:absolute;left:44px;top:2px;font-weight:800;font-size:1.3rem;color:var(--acc);pointer-events:none;animation:pop .7s forwards;text-shadow:0 1px 0 var(--card)}
+.pop.crit{font-size:1.7rem;color:var(--hp)}
+#foe.hit .em{animation:shake .22s}
+#foe.dead .em{animation:fall .5s forwards}
+#log{list-style:none;margin:0;font-size:.78rem;min-height:calc(2.7em + 12px)}
+#log li:first-child{font-weight:700}
+#rep{flex:1 1 0;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--accink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:manipulation;user-select:none;-webkit-user-select:none;margin-bottom:5px;transition:transform .06s,box-shadow .06s}
+#rep:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#rep small{font-size:.75rem;font-weight:600;opacity:.8}
+#rep .n{font-size:clamp(2.2rem,8vh,3.4rem);line-height:1.1;font-variant-numeric:tabular-nums}
+#rep:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.wt{display:flex;flex-direction:column;align-items:center;min-width:0;padding:3px 0;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;line-height:1.15;cursor:pointer}
+.wt span{font-size:1.2rem}
+.wt b{font-size:.62rem}
+.wt i{font-style:normal;font-size:.6rem;color:var(--mute)}
+.wt.eq{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.wt.lock{opacity:.35;cursor:default;justify-content:center;min-height:46px}
+.wsel{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;font-size:.8rem}
+.up,.foot button{font:inherit;font-weight:700;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.up{font-size:.82rem;padding:6px 12px;border-color:var(--acc)}
+.up:disabled{opacity:.4;cursor:default}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:.72rem;color:var(--mute)}
+.foot button{font-size:.72rem;padding:3px 8px;margin-left:4px}
+.gyro{display:flex;align-items:center;gap:6px;padding:5px 8px}
+.gyro .up{white-space:nowrap;padding:5px 8px;font-size:.78rem}
+#gst{flex:1;min-width:0;font-size:.7rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gang{font:inherit;font-size:.72rem;padding:4px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.fxrow{display:flex;gap:4px;flex-wrap:wrap}
+.fxrow:empty{display:none}
+.fxc{font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:10px;border:1px solid currentColor;background:var(--card);white-space:nowrap}
+.fxc.b{color:#22a559}
+.fxc.d{color:var(--hp)}
+.gp{display:flex;flex-direction:column;gap:8px;font-size:.8rem}
+.gp small{color:var(--mute);font-size:.72rem}
+.gres{text-align:center;padding:10px;border:2px dashed var(--line);border-radius:10px;min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.gres.b{border-color:#22a559}
+.gres.d{border-color:var(--hp)}
+.gres .big{font-size:2.2rem;line-height:1.1}
+.gl{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.wp .wsel{margin-top:0}
+#wsel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wsel>span:last-child{display:flex;gap:4px}
+.wp .up{padding:5px 8px}
+.r0{--rc:#8d99ae}.r1{--rc:#2e9bf0}.r2{--rc:#a855f7}.r3{--rc:#f59e0b}.r4{--rc:#ef4444}.r5{--rc:#14b8a6}.r6{--rc:#ec4899}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.ov[hidden]{display:none}
+.sheet{width:100%;max-width:520px;max-height:100%;overflow:auto;padding:8px 10px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:.9rem}
+.sh button{font:inherit;font-size:.78rem;font-weight:700;padding:4px 9px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-left:4px}
+.sh .on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.ig{display:grid;grid-template-columns:28px repeat(4,1fr);gap:4px}
+.rl{align-self:center;font-size:.72rem;font-weight:800;color:var(--rc)}
+.it{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px 2px;border:2px solid var(--rc);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;line-height:1.2}
+button.it{cursor:pointer}
+.it span{font-size:1.15rem}
+.it b{font-size:.68rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it i{font-style:normal;font-size:.6rem;color:var(--mute);text-align:center}
+.it.eq{background:color-mix(in srgb,var(--rc) 20%,transparent)}
+.it.sl{outline:3px solid var(--acc);outline-offset:-1px}
+.it u{position:absolute;top:-6px;right:-3px;font-size:.6rem;text-decoration:none;background:var(--acc);color:var(--accink);padding:0 4px;border-radius:6px;font-weight:700}
+.it u.eqb{right:auto;left:-3px;background:var(--hp);color:#fff}
+.it.lock{opacity:.3;justify-content:center;min-height:50px;border-style:dashed}
+.ib{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:.78rem}
+.ib .t{flex:1;min-width:0}
+.ib button{font:inherit;font-size:.8rem;font-weight:700;padding:6px 10px;border-radius:8px;border:2px solid var(--acc);background:var(--card);color:var(--ink);cursor:pointer}
+.ib button:disabled{opacity:.4;cursor:default}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-4deg)}75%{transform:translateX(8px) rotate(4deg)}}
+@keyframes fall{to{transform:translateY(30px) rotate(25deg);opacity:0}}
+@keyframes pop{from{transform:translateY(0);opacity:1}to{transform:translateY(-34px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#foe.hit .em,#foe.dead .em,.pop{animation:none}.bar i,#rep{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<h1>💪 腹筋クエスト</h1>
+<div class="skw"><div class="sk">🔥 連続記録<b id="sk">0</b>日目</div><div class="sm" id="skm"></div></div>
+</header>
+<section class="card stats" aria-label="ステータス">
+<div><b id="lv">1</b><span>レベル</span></div>
+<div><b id="atk">3</b><span>攻撃力</span></div>
+<div><b id="gold">0</b><span>ゴールド</span></div>
+<div><b id="exp">0</b><span>次のLvまで</span></div>
+</section>
+<div id="fxrow" class="fxrow"></div>
+<section class="card fight" id="foe" aria-label="敵">
+<div class="em" id="em">🟢</div>
+<div><div class="fn"><span id="fn">スライム</span><small id="stg"></small></div>
+<div class="bar"><i id="hpb"></i></div>
+<div class="hpt"><span id="hpt"></span><span id="left"></span></div></div>
+</section>
+<ul id="log" class="card"></ul>
+<button id="rep" type="button" aria-label="腹筋を1回やった"><small>1回やったらタップ(スペースキーでもOK)</small><span class="n" id="today">0</span><small>今日の腹筋回数</small></button>
+<section class="card gyro" aria-label="Switchコントローラー">
+<button id="gcon" class="up" type="button">🎮 接続</button><span id="gst" role="status"></span>
+<select id="gang" aria-label="判定する角度" title="判定する角度"></select>
+</section>
+<section class="card wp" aria-label="武器">
+<div class="wsel"><span id="wsel"></span><span><button id="upg" class="up" type="button">強化</button><button id="bag" class="up" type="button">🎒 武器庫</button><button id="gch" class="up" type="button" aria-label="ガチャ">🎰</button></span></div>
+</section>
+<div class="foot"><span id="cnt"></span><span><button id="ud" type="button">↩ −1回</button><button id="z0" type="button">今日を0に</button><button id="vc" type="button" aria-label="回数の音声読み上げ">🗣</button><button id="snd" type="button">🔊</button><button id="rst" type="button">データ消去</button></span></div>
+</main>
+<div id="inv" class="ov" hidden role="dialog" aria-modal="true" aria-label="武器庫">
+<div class="sheet card">
+<div class="sh"><b>🎒 武器庫</b><span><button id="tabE" class="tb on" type="button">装備・強化</button><button id="tabS" class="tb" type="button">合成</button><button id="tabG" class="tb" type="button">ガチャ</button><button id="ivx" type="button" aria-label="閉じる">✕</button></span></div>
+<div id="ig" class="ig"></div>
+<div id="ib" class="ib"></div>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const KEY='situp-rpg-v1';
+const RAR=['ノーマル','レア','スーパーレア','ウルトラレア','レジェンド','ミシック','ゴッド'];
+const MAXR=RAR.length-1;
+const W=[
+{n:'木の棒',e:'🪵',a:2,r:0},{n:'石のナイフ',e:'🔪',a:3,r:0},{n:'銅の剣',e:'🗡️',a:4,r:0},
+{n:'鉄の剣',e:'⚔️',a:7,r:1},{n:'鋼の斧',e:'🪓',a:9,r:1},{n:'鉄の槌',e:'🔨',a:11,r:1},
+{n:'魔法の杖',e:'🪄',a:14,r:2},{n:'炎の弓',e:'🏹',a:17,r:2},{n:'氷結の杖',e:'🧊',a:20,r:2},
+{n:'雷神の槍',e:'🔱',a:25,r:3},{n:'竜牙の剣',e:'🐲',a:29,r:3},{n:'星砕きの鎚',e:'☄️',a:33,r:3},
+{n:'伝説の聖剣',e:'✨',a:42,r:4},{n:'魔王の大鎌',e:'🌑',a:49,r:4},{n:'創世の神杖',e:'🌌',a:58,r:4},
+{n:'竹の槍',e:'🎋',a:5,r:0},{n:'鉄の鎖鏮',e:'⛓️',a:12,r:1},{n:'水晶の杖',e:'🔮',a:22,r:2},{n:'嵐の大剣',e:'🌪️',a:37,r:3},{n:'竜王の斧',e:'🐉',a:66,r:4},
+{n:'神獣の爪',e:'🦁',a:75,r:5},{n:'天空の弓',e:'🌈',a:85,r:5},{n:'時の杖',e:'⏳',a:96,r:5},{n:'太陽の剣',e:'☀️',a:108,r:5},
+{n:'星神の剣',e:'🌟',a:125,r:6},{n:'月詠の鎌',e:'🌙',a:145,r:6},{n:'宇宙の槍',e:'🪐',a:168,r:6},{n:'創世の神剣',e:'♾️',a:200,r:6}];
+const EN=[['🟢','スライム'],['🦇','キラーバット'],['👺','ゴブリン'],['🐺','ダイアウルフ'],['🧟','ゾンビ'],['🦂','デスサソリ'],['🧌','オーガ'],['👻','ゴースト']];
+const BOSS=[['🐉','ドラゴン'],['👹','赤鬼'],['💀','死神'],['🦑','クラーケン'],['😈','魔王']];
+const MAXLV=10;
+const fmt=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today=()=>fmt(new Date());
+const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return fmt(d)};
+function rollDay(){if(S.day!==today()){S.bestPrev=S.best;S.day=today();S.dayReps=0}}
+const init=()=>({lv:1,exp:0,gold:0,stage:1,hp:null,mhp:null,last:null,streak:0,bestStreak:0,total:0,day:today(),dayReps:0,best:0,inv:{0:2},up:{},fx:[],eq:0,sound:true,voice:true,ang:25,angv:2});
+let S;
+try{S=Object.assign(init(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=init()}
+if(S.angv!==2){S.ang=25;S.angv=2}
+if(S.bestPrev===undefined)S.bestPrev=S.dayReps<S.best?S.best:0;
+if(S.own){
+  const m=[0,2,3,4,6,7,9,12],inv={},up={};
+  for(const k in S.own){const n=m[+k];if(n!==undefined){inv[n]=1;up[n]=S.own[k]}}
+  if(!Object.keys(inv).length)inv[0]=2;
+  S.inv=inv;S.up=up;S.eq=inv[m[S.eq]]?m[S.eq]:+Object.keys(inv)[0];delete S.own;
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let LOG=[];
+const cnt=id=>S.inv[id]||0;
+const lvOf=id=>S.up[id]||0;
+const wAtk=id=>W[id].a+lvOf(id)*(1+Math.floor(W[id].a/6));
+const atk=()=>1+(S.lv-1)+wAtk(S.eq);
+const need=lv=>Math.round(8*Math.pow(lv,1.35));
+const upCost=id=>Math.round(8*(lvOf(id)+1)*(1+W[id].a/6)*fxM('up'));
+const enemy=s=>{
+  const b=s%5===0;
+  const [e,n]=b?BOSS[(s/5-1)%BOSS.length]:EN[(s-1)%EN.length];
+  return {e,n,b};
+};
+// 敵HPは、現在の攻撃力で約10〜30回(会心の分を含む)で倒せる範囲に収める
+const spawnHp=(s,b)=>{
+  const t=Math.min(12+0.3*s,22)*(b?1.5:1);
+  const raw=(1.4+1.6*s)*t;
+  const a=atk()*1.12;
+  return Math.round(Math.min(Math.max(raw,a*10),a*30));
+};
+const say=t=>{LOG.unshift(t);LOG=LOG.slice(0,4)};
+
+let ac;
+function beep(f,d){
+  if(!S.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='square';o.frequency.value=f;g.gain.value=.04;
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);
+  }catch(e){}
+}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+// 回数の音声読み上げ(端末の読み上げ機能を使用)
+let VO=null;
+const canSpeak='speechSynthesis' in window;
+function pickVoice(){try{VO=speechSynthesis.getVoices().filter(x=>/^ja/i.test(x.lang))[0]||null}catch(e){}}
+if(canSpeak){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+function speak(t){
+  if(!S.voice||!canSpeak)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(String(t));
+    u.lang='ja-JP';if(VO)u.voice=VO;u.rate=1.15;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function fx(dmg,crit){
+  const foe=$('#foe');
+  foe.classList.remove('hit');void foe.offsetWidth;foe.classList.add('hit');
+  const p=document.createElement('div');
+  p.className='pop'+(crit?' crit':'');
+  p.textContent=(crit?'会心! ':'')+'-'+dmg;
+  p.style.marginLeft=(Math.random()*60-30)+'px';
+  foe.appendChild(p);setTimeout(()=>p.remove(),750);
+  beep(crit?660:330,.07);buzz(crit?30:12);
+}
+
+function win(en){
+  const s=S.stage;
+  const gold=Math.round((4+2*s)*(en.b?3:1)*fxM('gold'));
+  const exp=Math.round((3+2*s)*(en.b?2:1)*fxM('exp'));
+  S.gold+=gold;S.exp+=exp;
+  say('🎉 '+en.n+'を倒した! +'+gold+'G / 経験値+'+exp);
+  while(S.exp>=need(S.lv)){S.exp-=need(S.lv);S.lv++;say('⬆️ レベルアップ! Lv'+S.lv+'(攻撃力+1)');beep(880,.15)}
+  if(en.b||Math.random()<0.4+fxA('drop')){
+    const id=dropWeapon(s,en.b);
+    S.inv[id]=cnt(id)+1;
+    say('🎁 '+RAR[W[id].r]+'「'+W[id].n+'」を手に入れた!'+(cnt(id)>1?'(所持 '+cnt(id)+'本)':''));
+    if(wAtk(id)>wAtk(S.eq)){S.eq=id;say('🛡️ 「'+W[id].n+'」を装備した')}
+  }
+  S.fx.forEach(x=>x.left--);
+  S.fx.filter(x=>x.left<=0).forEach(x=>{const f=fxDef(x.id);if(f)say('⏳ 「'+f.n+'」の効果が切れた')});
+  S.fx=S.fx.filter(x=>x.left>0&&fxDef(x.id));
+  S.stage++;S.mhp=S.hp=spawnHp(S.stage,enemy(S.stage).b);
+  beep(520,.12);setTimeout(()=>beep(780,.15),120);
+}
+
+function rep(){
+  rollDay();
+  if(S.last!==today()){
+    S.streak=(S.last===yday())?S.streak+1:1;
+    S.last=today();
+    if(S.streak>S.bestStreak)S.bestStreak=S.streak;
+    say('🔥 連続記録 '+S.streak+'日目!');
+  }
+  const en=enemy(S.stage);
+  if(S.hp==null||!S.mhp){S.mhp=spawnHp(S.stage,en.b);S.hp=S.mhp}
+  S.total++;S.dayReps++;
+  if(S.dayReps>S.best)S.best=S.dayReps;
+  speak(S.dayReps);paceHit();
+  const crit=Math.random()<0.12;
+  const dmg=atk()*(crit?2:1);
+  HITS.push({d:dmg,st:S.stage});if(HITS.length>50)HITS.shift();
+  S.hp-=dmg;
+  fx(dmg,crit);
+  if(S.dayReps%10===0)say('🔥 今日 '+S.dayReps+'回 達成!');
+  if(S.hp<=0){
+    const foe=$('#foe');foe.classList.add('dead');
+    win(en);
+    setTimeout(()=>{foe.classList.remove('dead');render()},350);
+  }
+  save();render();
+}
+
+function render(){
+  rollDay();
+  const en=enemy(S.stage);
+  if(S.hp==null||!S.mhp){S.mhp=spawnHp(S.stage,en.b);S.hp=S.mhp}
+  const a=atk(),hp=Math.max(0,S.hp);
+  $('#lv').textContent=S.lv;$('#atk').textContent=a;$('#gold').textContent=S.gold;
+  $('#exp').textContent=need(S.lv)-S.exp;
+  $('#stg').textContent='ステージ '+S.stage;
+  $('#foe').classList.toggle('boss',en.b);
+  $('#em').textContent=en.e;$('#fn').textContent=en.n;
+  $('#hpb').style.width=(hp/S.mhp*100)+'%';
+  $('#hpt').textContent='HP '+hp+' / '+S.mhp;
+  $('#left').textContent='あと約'+Math.ceil(hp/a)+'回';
+  $('#today').textContent=S.dayReps;
+  const done=S.last===today(),cs=(done||S.last===yday())?S.streak:0;
+  $('#sk').textContent=cs;
+  $('#skm').textContent='最長 '+S.bestStreak+'日('+(done?'今日はクリア済み':(cs?'今日やると '+(cs+1)+'日目':'今日から開始'))+')';
+  $('#cnt').textContent='最高 '+S.best+'回 / 累計 '+S.total+'回';
+  $('#log').innerHTML=(LOG.length?LOG:['⚔️ 1回起き上がって、ボタンをタップ!']).slice(0,2).map(t=>'<li>'+t+'</li>').join('');
+  $('#snd').textContent=S.sound?'🔊':'🔇';
+  $('#vc').textContent=S.voice?'🗣':'🤫';
+  const eq=S.eq,lv=lvOf(eq),max=lv>=MAXLV,c=upCost(eq),u=$('#upg');
+  $('#wsel').textContent=W[eq].e+' '+W[eq].n+' ★'+(W[eq].r+1)+' Lv'+lv+' 攻撃+'+wAtk(eq);
+  u.textContent=max?'最大':'強化 '+c+'G';u.disabled=max||S.gold<c;
+  $('#bag').textContent='🎒 武器庫('+Object.values(S.inv).reduce((p,q)=>p+q,0)+')';
+  $('#fxrow').innerHTML=fxChips();
+  if(!$('#inv').hidden)renderInv();
+}
+
+$('#rep').addEventListener('click',()=>{rep();$('#rep').blur()});
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!(e.target.closest&&e.target.closest('.wp,.foot,.gyro,.ov'))){
+    e.preventDefault();if(!e.repeat)rep();
+  }
+});
+document.addEventListener('keyup',e=>{
+  if(e.code==='Space'&&!(e.target.closest&&e.target.closest('.wp,.foot,.gyro,.ov')))e.preventDefault();
+});
+/* ---- ガチャ(バフ・デバフ) ※腹筋の回数・攻撃力・敵HPには影響しない ---- */
+const FX=[
+{id:'g1',n:'金運アップ',e:'💰',k:'b',t:'ゴールド+50%',m:{gold:1.5},d:5,w:14},
+{id:'g2',n:'大金運',e:'🤑',k:'b',t:'ゴールド2倍',m:{gold:2},d:3,w:5},
+{id:'x1',n:'学びの書',e:'📖',k:'b',t:'経験値+50%',m:{exp:1.5},d:5,w:14},
+{id:'x2',n:'賢者の加護',e:'🧙',k:'b',t:'経験値2倍',m:{exp:2},d:3,w:5},
+{id:'d1',n:'武器運アップ',e:'🍀',k:'b',t:'武器ドロップ率+25%',a:{drop:.25},d:5,w:10},
+{id:'d2',n:'大当たりの予感',e:'🎯',k:'b',t:'武器ドロップ率+40%',a:{drop:.4},d:3,w:3},
+{id:'q1',n:'鑑定眼',e:'🔍',k:'b',t:'高レアが出やすい(2倍)',m:{rare:2},d:5,w:6},
+{id:'q2',n:'女神の祝福',e:'👼',k:'b',t:'高レアが出やすい(4倍)',m:{rare:4},d:3,w:2},
+{id:'u1',n:'鍛冶屋の割引',e:'🔨',k:'b',t:'強化費用-30%',m:{up:.7},d:10,w:8},
+{id:'g0',n:'呪いの財布',e:'👛',k:'d',t:'ゴールド-50%',m:{gold:.5},d:5,w:8},
+{id:'x0',n:'忘却の霧',e:'🌫️',k:'d',t:'経験値-50%',m:{exp:.5},d:5,w:8},
+{id:'d0',n:'不運の黒猫',e:'🐱',k:'d',t:'武器ドロップ率-20%',a:{drop:-.2},d:5,w:7},
+{id:'q0',n:'偽りの鑑定',e:'🎭',k:'d',t:'高レアが出にくい(0.4倍)',m:{rare:.4},d:5,w:5},
+{id:'u0',n:'強欲な鍛冶屋',e:'😈',k:'d',t:'強化費用+50%',m:{up:1.5},d:10,w:6},
+{id:'k0',n:'大凶',e:'⚡',k:'d',t:'ゴールド・経験値-50%',m:{gold:.5,exp:.5},d:3,w:2}];
+const fxDef=id=>FX.find(f=>f.id===id);
+const fxM=k=>S.fx.reduce((p,x)=>p*(((fxDef(x.id)||{}).m||{})[k]||1),1);
+const fxA=k=>S.fx.reduce((p,x)=>p+(((fxDef(x.id)||{}).a||{})[k]||0),0);
+const fxChips=()=>S.fx.filter(x=>fxDef(x.id)).map(x=>{const f=fxDef(x.id);return '<span class="fxc '+f.k+'">'+f.e+f.n+' あと'+x.left+'体</span>'}).join('');
+const gachaCost=()=>Math.round(15+4*S.stage);
+function pull(){
+  const c=gachaCost();if(S.gold<c)return;
+  S.gold-=c;
+  let x=Math.random()*FX.reduce((p,f)=>p+f.w,0),f=FX[0];
+  for(const q of FX){if(x<q.w){f=q;break}x-=q.w}
+  const cur=S.fx.find(o=>o.id===f.id);
+  if(cur)cur.left=f.d;else{S.fx.push({id:f.id,left:f.d});if(S.fx.length>8)S.fx.shift()}
+  SY.gr=f;
+  say((f.k==='b'?'🎰 バフ! ':'🎰 デバフ… ')+f.n+'(あと'+f.d+'体)');
+  beep(f.k==='b'?880:200,.15);save();render();
+}
+function renderGacha(){
+  const f=SY.gr,c=gachaCost();
+  let h='<div class="gres'+(f?' '+f.k:'')+'">'+(f?'<div class="big">'+f.e+'</div><b>'+(f.k==='b'?'バフ: ':'デバフ: ')+f.n+'</b><span>'+f.t+' / あと'+f.d+'体</span>':'<span>ガチャを引くと、バフかデバフがランダムで1つ付きます</span>')+'</div>';
+  h+='<div><b>効いている効果</b><div class="gl">'+(S.fx.length?fxChips():'<small>なし</small>')+'</div></div>';
+  h+='<small>効果は、倒した敵の数で減っていきます。バフは約65%、デバフは約35%です。変わるのはゴールド・経験値・武器ドロップ・強化費用だけで、腹筋の回数・攻撃力・敵のHPには影響しません。</small>';
+  $('#ig').innerHTML=h;
+  $('#ib').innerHTML='<div class="t">1回 '+c+'G(所持 '+S.gold+'G)</div><button data-act="pull"'+(S.gold<c?' disabled':'')+'>ガチャを引く</button>';
+}
+/* ---- 武器庫・合成 ---- */
+function dropWeapon(st,boss){
+  const wt=RAR.map((_,r)=>[60,28,9,2.5,.5,.12,.03][r]*Math.pow(1+.06*st,r)*(boss&&r<1?0:1)*(r>=2?fxM('rare'):1));
+  let x=Math.random()*wt.reduce((p,q)=>p+q,0),r=0;
+  while(r<MAXR&&x>=wt[r]){x-=wt[r];r++}
+  return randOf(r);
+}
+const idsOf=r=>W.map((w,i)=>i).filter(i=>W[i].r===r);
+const randOf=r=>{const l=idsOf(r);return l[Math.floor(Math.random()*l.length)]};
+const SY={m:'e',sel:{},msg:'',gr:null};
+const selN=()=>Object.values(SY.sel).reduce((p,q)=>p+q,0);
+const selR=()=>{const k=Object.keys(SY.sel).find(i=>SY.sel[i]>0);return k===undefined?-1:W[k].r};
+function upgrade(){
+  const id=S.eq,c=upCost(id);
+  if(S.gold>=c&&lvOf(id)<MAXLV){S.gold-=c;S.up[id]=lvOf(id)+1;say('🔨 「'+W[id].n+'」を強化! Lv'+S.up[id]);beep(700,.1)}
+  save();render();
+}
+function pick(id){
+  const r=W[id].r;SY.msg='';
+  if(r>=MAXR){SY.msg='最高レアリティはこれ以上合成できません';return}
+  if(selN()&&selR()!==r)SY.sel={};
+  const n=SY.sel[id]||0;
+  if(n<cnt(id)&&selN()<3)SY.sel[id]=n+1;else delete SY.sel[id];
+}
+function synth(){
+  const r=selR();if(selN()!==3||r<0||r>=MAXR)return;
+  for(const k in SY.sel){S.inv[k]-=SY.sel[k];if(S.inv[k]<=0)delete S.inv[k]}
+  const id=randOf(r+1);
+  S.inv[id]=cnt(id)+1;SY.sel={};
+  if(!cnt(S.eq)||wAtk(id)>wAtk(S.eq))S.eq=cnt(S.eq)?id:Object.keys(S.inv).map(Number).sort((x,y)=>wAtk(y)-wAtk(x))[0];
+  say('⚗️ 合成成功! '+RAR[r+1]+'「'+W[id].n+'」を手に入れた!');
+  SY.msg='⚗️ '+W[id].e+' '+W[id].n+'(★'+(r+2)+')ができた!';
+  beep(880,.15);save();render();
+}
+function renderInv(){
+  ['E','S','G'].forEach(k=>$('#tab'+k).classList.toggle('on',SY.m===k.toLowerCase()));
+  $('#ig').className=SY.m==='g'?'gp':'ig';
+  if(SY.m==='g'){renderGacha();return}
+  let h='';
+  for(let r=0;r<RAR.length;r++){
+    h+='<div class="rl r'+r+'" title="'+RAR[r]+'">★'+(r+1)+'</div>';
+    idsOf(r).forEach(id=>{
+      const w=W[id],n=cnt(id),sl=SY.sel[id]||0;
+      h+=n?'<button class="it r'+r+(id===S.eq?' eq':'')+(sl?' sl':'')+'" data-id="'+id+'"><span>'+w.e+'</span><b>'+w.n+'</b><i>×'+n+' Lv'+lvOf(id)+' +'+wAtk(id)+'</i>'
+        +(id===S.eq?'<u class="eqb">装備</u>':'')+(sl?'<u>選択'+sl+'</u>':'')+'</button>'
+        :'<div class="it lock r'+r+'">？</div>';
+    });
+  }
+  $('#ig').innerHTML=h;
+  if(SY.m==='e'){
+    const q=S.eq,lv=lvOf(q),max=lv>=MAXLV,c=upCost(q);
+    $('#ib').innerHTML='<div class="t">'+W[q].e+' '+W[q].n+' Lv'+lv+' 攻撃+'+wAtk(q)+'<br>タップで装備を変更</div><button data-act="up"'+((max||S.gold<c)?' disabled':'')+'>'+(max?'最大':'強化 '+c+'G')+'</button>';
+  }else{
+    const n=selN(),r=selR();
+    $('#ib').innerHTML='<div class="t">'+(SY.msg||(n?'選択 '+n+'/3 → '+RAR[r+1]+'に合成':'同じレアリティを3本えらぶと、1つ上のレアリティに合成できます'))+'</div>'
+      +'<button data-act="clr"'+(n?'':' disabled')+'>クリア</button><button data-act="syn"'+((n===3&&r<MAXR)?'':' disabled')+'>合成</button>';
+  }
+}
+const closeInv=()=>{$('#inv').hidden=true};
+$('#upg').addEventListener('click',upgrade);
+$('#gch').addEventListener('click',()=>{SY.m='g';SY.sel={};SY.msg='';SY.gr=null;$('#inv').hidden=false;renderInv()});
+$('#bag').addEventListener('click',()=>{SY.m='e';SY.sel={};SY.msg='';$('#inv').hidden=false;renderInv()});
+$('#inv').addEventListener('click',e=>{
+  if(e.target===$('#inv')){closeInv();return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='ivx'){closeInv();return}
+  if(b.id==='tabE'||b.id==='tabS'||b.id==='tabG'){SY.m=b.id==='tabE'?'e':b.id==='tabS'?'s':'g';SY.sel={};SY.msg='';renderInv();return}
+  if(b.dataset.id!==undefined){
+    if(SY.m==='e'){S.eq=+b.dataset.id;say('🛡️ 「'+W[S.eq].n+'」を装備した');save();render();return}
+    pick(+b.dataset.id);
+  }
+  if(b.dataset.act==='pull'){pull();return}
+  if(b.dataset.act==='up'){upgrade();return}
+  if(b.dataset.act==='clr'){SY.sel={};SY.msg=''}
+  if(b.dataset.act==='syn'){synth();return}
+  renderInv();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeInv()});
+/* ---- ペースが落ちたら声で促す ---- */
+const PACE={t:[],warned:false,k:0};
+const PACE_MSG=['もっと早くしてください','ペースが落ちています','あと少し、がんばって'];
+function paceHit(){
+  const now=performance.now(),t=PACE.t;
+  if(t.length&&now-t[t.length-1]>15000)t.length=0;
+  t.push(now);if(t.length>6)t.shift();
+  PACE.warned=false;
+}
+setInterval(()=>{
+  const t=PACE.t;
+  if(PACE.warned||t.length<5)return;
+  const now=performance.now(),last=t[t.length-1],avg=(last-t[t.length-5])/4,el=now-last;
+  if(el>Math.max(avg*1.7,avg+1500)&&el<15000){
+    PACE.warned=true;speak(PACE_MSG[PACE.k++%PACE_MSG.length]);
+  }
+},400);
+/* ---- 回数を手動で消す ---- */
+const HITS=[];
+function fixDay(){
+  S.best=Math.max(S.bestPrev||0,S.dayReps);
+  if(S.dayReps===0&&S.last===today()){
+    const was=S.streak;
+    S.streak=Math.max(0,S.streak-1);S.last=S.streak>0?yday():null;
+    if(S.bestStreak===was)S.bestStreak=S.streak;
+  }
+}
+function undoRep(){
+  rollDay();
+  if(S.dayReps<=0){say('取り消せる回数がありません');render();return}
+  S.dayReps--;S.total=Math.max(0,S.total-1);
+  const h=HITS.pop();
+  if(h&&h.st===S.stage)S.hp=Math.min(S.mhp,S.hp+h.d);
+  fixDay();say('↩ 1回取り消しました(今日 '+S.dayReps+'回)');save();render();
+}
+function zeroDay(){
+  rollDay();
+  S.total=Math.max(0,S.total-S.dayReps);S.dayReps=0;HITS.length=0;
+  fixDay();say('🗑 今日の回数を0にしました');save();render();
+}
+$('#ud').addEventListener('click',undoRep);
+let zarm=0;
+$('#z0').addEventListener('click',()=>{
+  const b=$('#z0');
+  if(!zarm){zarm=1;b.textContent='もう一度で0に';setTimeout(()=>{zarm=0;b.textContent='今日を0に'},3000);return}
+  zarm=0;b.textContent='今日を0に';zeroDay();
+});
+$('#vc').addEventListener('click',()=>{S.voice=!S.voice;save();render();if(S.voice)speak('声をオンにしました')});
+// コントローラー接続の操作で音声を使えるようにしておく(タップしない自動カウント用)
+$('#gcon').addEventListener('click',()=>{if(S.voice&&canSpeak){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}});
+$('#snd').addEventListener('click',()=>{S.sound=!S.sound;save();render()});
+let armed=0;
+$('#rst').addEventListener('click',()=>{
+  const b=$('#rst');
+  if(!armed){armed=1;b.textContent='もう一度で消去';setTimeout(()=>{armed=0;b.textContent='データ消去'},3000);return}
+  S=init();LOG=[];armed=0;b.textContent='データ消去';save();render();
+});
+/* ---- Switchコントローラー(WebHID・ジャイロ+加速度) ---- */
+const CAL_MS=5000; // 基準を測る時間(ミリ秒)
+const G={dev:null,pn:0,cal:null,base:null,gb:[0,0,0],gf:[0,0,1],up:false,lastMove:0,lastRep:0,lastUi:0,calId:0,last30:0,retry:0,rc:{},lastReset:0,busy:false,val:0,pk:0,rot:0,still:0,wf:0,upT:0};
+const gst=t=>{$('#gst').textContent=t};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sub=(c,a)=>G.dev.sendReport(0x01,new Uint8Array([G.pn++&15,0,1,0x40,0x40,0,1,0x40,0x40,c,...a]));
+function startCal(){
+  const id=++G.calId;let n=5;G.base=null;G.cal=null;G.up=false;
+  const tick=()=>{
+    if(!G.dev||id!==G.calId)return;
+    if(n>0){gst('寝て静止してください… '+n);n--;setTimeout(tick,1000)}
+    else{G.cal={n:0,a:[0,0,0],g:[0,0,0]};gst('基準を取得中…')}
+  };
+  tick();
+}
+function sample(r){
+  const a=[r[0]/4096,r[1]/4096,r[2]/4096],g=[r[3]*0.07,r[4]*0.07,r[5]*0.07],c=G.cal;
+  if(c){
+    const now=performance.now();
+    if(c.n===0)c.t0=now;
+    if(c.n>10){
+      const m=c.a.map(v=>v/c.n);
+      if(Math.hypot(a[0]-m[0],a[1]-m[1],a[2]-m[2])>0.15){c.n=0;c.a=[0,0,0];c.g=[0,0,0];G.lastReset=now;return}
+    }
+    for(let i=0;i<3;i++){c.a[i]+=a[i];c.g[i]+=g[i]}
+    if(now-G.lastUi>150){G.lastUi=now;gst('基準を取得中 あと'+Math.max(1,Math.ceil((CAL_MS-(now-c.t0))/1000))+'秒'+(now-G.lastReset<800?' 動かさないで':''))}
+    c.n++;
+    if(now-c.t0>=CAL_MS&&c.n>=100){
+      const m=c.a.map(v=>v/c.n),l=Math.hypot(m[0],m[1],m[2]);
+      if(l<.5){c.n=0;c.a=[0,0,0];c.g=[0,0,0];gst('センサー値が0です(IMU未有効)');return}
+      G.base=m.map(v=>v/l);G.gb=c.g.map(v=>v/c.n);G.gf=m;G.cal=null;G.val=0;G.pk=0;G.rot=0;G.still=0;G.wf=0;G.up=false;gst('判定中');speak('始めてください');
+    }
+    return;
+  }
+  if(!G.base)return;
+  G.gf=G.gf.map((v,i)=>v*.85+a[i]*.15);
+  const w=Math.hypot(g[0]-G.gb[0],g[1]-G.gb[1],g[2]-G.gb[2]),now=performance.now(),DT=0.005;
+  G.wf=G.wf*.9+w*.1;
+  if(G.wf<6){G.still+=DT}else{G.still=0;G.rot+=G.wf*DT}
+  if(G.still>.5)G.rot=0;
+  const l=Math.hypot(G.gf[0],G.gf[1],G.gf[2])||1;
+  const d=(G.gf[0]*G.base[0]+G.gf[1]*G.base[1]+G.gf[2]*G.base[2])/l;
+  const th=Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI,A=S.ang;
+  // 谷(一番低い角度)からA度以上起きたら、1回。完全に寝て戻らなくても次を数える
+  if(!G.up){
+    G.val=Math.min(G.val,th);
+    if(G.still>1)G.val=th;
+    const rise=th-G.val;
+    if(now-G.lastRep>500&&((rise>=A&&G.rot>=A*.25)||rise>=A*1.3)){G.up=true;G.lastRep=now;G.pk=th;G.upT=now;rep()}
+  }else{
+    G.pk=Math.max(G.pk,th);
+    if(G.pk-th>=A*.5||now-G.upT>6000){G.up=false;G.val=th;G.rot=0}
+  }
+  if(now-G.lastUi>120){G.lastUi=now;gst((G.up?'↑ ':'↓ ')+'角度 '+Math.round(th)+'°(谷+'+Math.round(Math.max(0,th-G.val))+'°) 回転 '+Math.round(G.wf)+'°/s')}
+}
+function onReport(e){
+  G.rc[e.reportId]=(G.rc[e.reportId]||0)+1;
+  if(e.reportId!==0x30||e.data.byteLength<48)return;
+  G.last30=performance.now();
+  for(let i=0;i<3;i++){const o=12+12*i;sample([0,2,4,6,8,10].map(k=>e.data.getInt16(o+k,true)))}
+}
+async function gconnect(){
+  if(G.dev){startCal();return}
+  if(!navigator.hid){gst('非対応です(PCのChrome/Edgeで開いてください)');return}
+  try{
+    const f=[0x2009,0x2006,0x2007].map(p=>({vendorId:0x057e,productId:p}));
+    const [dev]=await navigator.hid.requestDevice({filters:f});
+    if(!dev)return;
+    if(!dev.opened)await dev.open();
+    G.dev=dev;G.last30=performance.now();G.rc={};G.retry=0;dev.addEventListener('inputreport',onReport);gst('接続中…');
+    try{for(const c of [1,2,3,2,4]){await dev.sendReport(0x80,new Uint8Array([c]));await sleep(40)}}catch(e){}
+    await sub(0x03,[0x30]);await sleep(60);
+    await sub(0x40,[1]);await sleep(60);
+    await sub(0x30,[1]);
+    $('#gcon').textContent='🎯 基準取り直し';
+    startCal();
+  }catch(e){
+    G.dev=null;
+    gst(e&&e.name==='SecurityError'?'この表示ではコントローラー接続がブロックされています':e&&e.name==='NotFoundError'?'未接続':'接続に失敗しました');
+  }
+}
+if(navigator.hid)navigator.hid.addEventListener('disconnect',e=>{
+  if(e.device===G.dev){G.dev=null;G.cal=null;G.base=null;$('#gcon').textContent='🎮 接続';gst('切断されました')}
+});
+// センサー信号が来ない場合は、初期化コマンドを再送して受信状況を表示する
+setInterval(async()=>{
+  if(!G.dev||G.busy)return;
+  if(performance.now()-G.last30<1500){G.retry=0;return}
+  G.retry++;
+  const ids=Object.keys(G.rc).map(k=>'0x'+(+k).toString(16)+'×'+G.rc[k]).join(' ')||'なし';
+  gst(G.retry>6?'センサー信号なし 受信: '+ids:'信号待ち… 受信: '+ids);
+  if(G.retry<=6){
+    G.busy=true;
+    try{await sub(0x03,[0x30]);await sleep(60);await sub(0x40,[1]);await sleep(60);await sub(0x30,[1])}catch(e){}
+    G.busy=false;
+  }
+},1500);
+$('#gcon').addEventListener('click',gconnect);
+const ga=$('#gang');
+ga.innerHTML=[15,20,25,35,45,60].map(v=>'<option value="'+v+'">判定 '+v+'°</option>').join('');
+ga.value=S.ang;
+ga.addEventListener('change',()=>{S.ang=+ga.value;save()});
+gst(navigator.hid?'Proコン: 未接続':'Proコン: このブラウザは非対応');
+render();
+</script>
+</body>
+</html>
